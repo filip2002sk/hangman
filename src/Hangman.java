@@ -1,0 +1,93 @@
+import java.util.Random;
+import java.util.Scanner;
+
+public class Hangman {
+    public static void main(String[] args) {
+        final String[] words = {"java", "python", "computer", "programmer", "code"};
+
+        final Random random = new Random();
+        final String wordToGuess = selectRandomWord(random, words);
+        String hiddenWord = generateHiddenWord(wordToGuess);
+
+        int guessesLeft = 6;
+
+        final Scanner scanner = new Scanner(System.in);
+
+        System.out.println("Welcome to Hangman!");
+        System.out.println("Guess the word: " + hiddenWord);
+
+        while (guessesLeft > 0 && hiddenWord.contains("_")) {
+            System.out.println("Enter a letter: ");
+
+            final char guess = scanLetter(scanner);
+
+            if (isAlreadyRevealed(guess, hiddenWord)) {
+                System.out.println("Letter is already revealed! Enter a different letter!");
+                continue;
+            }
+
+            if (wordToGuess.contains(String.valueOf(guess))) {
+                hiddenWord = revealLetters(wordToGuess, hiddenWord, guess);
+                System.out.println("Correct guess! Updated word: " + hiddenWord);
+            } else {
+                guessesLeft--;
+                System.out.println("Incorrect guess! You have " + (guessesLeft) + " guesses left!");
+            }
+
+        }
+
+        if (hiddenWord.contains("_")) {
+            System.out.println("Sorry, you have run out of guesses! The word was: " + wordToGuess);
+        } else {
+            System.out.println("Congratulations! You have guessed the word!");
+        }
+    }
+
+    private static String selectRandomWord(Random random, String[] words) {
+        return words[random.nextInt(words.length)];
+    }
+
+    private static String generateHiddenWord(String word) {
+        return "_".repeat(word.length());
+    }
+
+    private static char scanLetter(Scanner scanner) {
+        char guess;
+
+        while (true) {
+            try {
+                String line = scanner.nextLine();
+                if (line.length() != 1) {
+                    throw new Exception("Line length is not 1! Please enter a single character!");
+                }
+
+                guess = line.charAt(0);
+                if (!Character.isLetter(guess)) {
+                    throw new Exception("Character is not a letter! Please enter a single letter!");
+                }
+                break;
+
+            } catch (Exception e) {
+                System.out.println("Invalid input: " + e.getMessage());
+            }
+        }
+
+        return guess;
+    }
+
+    private static String revealLetters(String word, String hiddenWord, char letter) {
+        char[] hiddenWordChars = hiddenWord.toCharArray();
+
+        for (int i = 0; i < word.length(); i++) {
+            if (word.charAt(i) == letter) {
+                hiddenWordChars[i] = letter;
+            }
+        }
+
+        return String.valueOf(hiddenWordChars);
+    }
+
+    private static boolean isAlreadyRevealed(char guess, String hiddenWord) {
+        return hiddenWord.indexOf(guess) >= 0;
+    }
+}
